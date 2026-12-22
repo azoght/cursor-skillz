@@ -1,0 +1,27 @@
+name: Check Skills README
+
+on:
+  pull_request:
+    paths:
+      - "skills/**"
+      - "README.md"
+      - "scripts/check_skills_readme.py"
+      - ".github/workflows/check-skills-readme.yml"
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  check-skills-readme:
+    name: Verify skills are described in README
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -v
+
+      - name: Check skills documentation in README
+        run: python3 scripts/check_skills_readme.py
