@@ -10,6 +10,9 @@ Converts an unstructured brain dump about a product or feature into a buildable 
 ### SOLIDify
 A refactoring agent that investigates code for SOLID principle violations and fixes them. It explains each refactoring in terms of the principle it demonstrates, creates new modules in new files, and keeps comments to docstrings. Examples are in Java; the principles apply to any object-oriented language.
 
+### vibe-security
+Audits a codebase for security vulnerabilities commonly introduced by AI coding assistants and explains how to fix them. Inspired by [Chris Raroque's Vibe Security Skill for Claude Code](https://github.com/raroque/vibe-security-skill/tree/main/vibe-security). Use it to surface real, exploitable issues prioritized by impact—skipping irrelevant sections and flagging critical findings first.
+
 ## Usage
 
 Copy the files from `skills/` into your project's `.cursor/commands/` folder, then invoke them by name in Cursor chat.
