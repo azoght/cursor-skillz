@@ -13,6 +13,9 @@ A refactoring agent that investigates code for SOLID principle violations and fi
 ### design-system-extractor
 Generates a `DESIGN-SYSTEM.md` document inspired by an existing website and an optional text prompt. Inspired by the [Awesome Design](https://github.com/VoltAgent/awesome-design-md/tree/main/design-md) GitHub repository. Pass a URL plus any stylistic tweaks—colors, typography, spacing, or theme—to synthesize a customized design system spec.
 
+### vibe-security
+Audits a codebase for security vulnerabilities commonly introduced by AI coding assistants and explains how to fix them. Inspired by [Chris Raroque's Vibe Security Skill for Claude Code](https://github.com/raroque/vibe-security-skill/tree/main/vibe-security). Use it to surface real, exploitable issues prioritized by impact—skipping irrelevant sections and flagging critical findings first.
+
 ## Usage
 
 Copy the files from `skills/` into your project's `.cursor/commands/` folder, then invoke them by name in Cursor chat.
