@@ -25,21 +25,34 @@ Audits the remote Git repository of the current directory (if any) and based on 
 
 ### Phase 1: README
 
+Check `README.md` for the following key elements:
+- **Project Name and Description:** purpose and key features
+- **Visuals:** screenshots, GIFs, or videos to showcase your project
+- **Installation Instructions:** step-by-step
+- **Usage Examples:** how to use your project
+- **Features:** list of features and functionality
+- **Contributing Guidelines:** clear guidelines to encourage contributions
+- **License Information:** make license clear
+
+If any of the elements is missing, list it as a bullet point indicating what to add.
+
 ### Phase 2: Banner
 
-### Phase 3: Folders and Labels
+### Phase 3: About
 
-### Phase 4: Contributing Guide
+### Phase 4: Folders and Labels
 
-### Phase 5: GitHub Actions
+### Phase 5: Contributing Guide
 
-### Phase 6: Shields.io Badges
+### Phase 6: GitHub Actions
 
-### Phase 7: LICENSE
+### Phase 7: Shields.io Badges
 
-### Phase 8: Project Board
+### Phase 8: LICENSE
 
-### Phase 9: GitHub Pages
+### Phase 9: Project Board
+
+### Phase 10: GitHub Pages
 
 ## Output
 
