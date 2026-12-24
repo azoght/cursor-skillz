@@ -72,6 +72,22 @@ If topics are missing, suggest topics in a separate bullet point, for example:
 
 ### Phase 4: Folders and Labels
 
+Check the overall project structure to see if files are well-organized into folders.
+
+If not, state the minimal fix for this in a bullet point, for example:
+```markdown
+- Place all images and sound effects in an `assets/` folder
+- Group the files of each component type into its own folder
+```
+
+If the repository has issues, check if all these issues have labels.
+
+If an issue doesn't have a label, state which issue followed by a recommended label in a bullet point, for example:
+
+```markdown
+- Issue #301 ("Custom keyboard layout support") - recommended label: enhancement
+```
+
 ### Phase 5: Contributing Guide
 
 ### Phase 6: GitHub Actions
