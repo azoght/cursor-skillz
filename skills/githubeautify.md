@@ -53,6 +53,23 @@ If there is no image, output the following bullet point:
 
 ### Phase 3: About
 
+Check the About section of the repository for the following:
+- a concise description of what the repository does
+- a link to the most relevant website (GitHub pages or actual project site / docs)
+- relevant topics
+
+If any of the elements is missing, list it as a bullet indicating what to add in the imperative form, for example:
+
+```markdown
+- In About, add a description, website link, and topics
+```
+
+If topics are missing, suggest topics in a separate bullet point, for example:
+
+```markdown
+- Recommended topics: ai-tools, cursor, developer-tools, grok-build, llm, prompt-engineering
+```
+
 ### Phase 4: Folders and Labels
 
 ### Phase 5: Contributing Guide
