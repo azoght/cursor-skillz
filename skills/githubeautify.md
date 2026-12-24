@@ -34,9 +34,22 @@ Check `README.md` for the following key elements:
 - **Contributing Guidelines:** clear guidelines to encourage contributions
 - **License Information:** make license clear
 
-If any of the elements is missing, list it as a bullet point indicating what to add.
+If any of the elements is missing, list it as a bullet point indicating what to add in the imperative form, for example:
+
+```markdown
+- In your README, add screenshots, GIFs, or videos to showcase your project
+- Add a Features section to your README
+```
 
 ### Phase 2: Banner
+
+Check repository settings for an image uploaded under "Social Preview".
+
+If there is no image, output the following bullet point:
+
+```markdown
+- Create a 1200 x 600px image with your project name, logo, and tagline, and upload it under "Social Preview" in repository settings
+```
 
 ### Phase 3: About
 
