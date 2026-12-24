@@ -45,7 +45,7 @@ If any of the elements is missing, list it as a bullet point indicating what to 
 
 Check repository settings for an image uploaded under "Social Preview".
 
-If there is no image, output the following bullet point:
+If there is no image, add the following bullet point to the output:
 
 ```markdown
 - Create a 1200 x 600px image with your project name, logo, and tagline, and upload it under "Social Preview" in repository settings
@@ -89,6 +89,27 @@ If an issue doesn't have a label, state which issue followed by a recommended la
 ```
 
 ### Phase 5: Contributing Guide
+
+Ask the user if they are open to contributors for their repository.
+
+If the user says no, skip this phase.
+
+Otherwise, check for a `CONTRIBUTING.md`.
+
+If that file doesn't exist, add the following bullet point to the output:
+```markdown
+- Add a `CONTRIBUTING.md` file with code of conduct, instructions to submit a PR, and coding style guidelines
+```
+
+If it does exist, check `CONTRIBUTING.md` for the following elements:
+- Code of Conduct
+- How to Submit a Pull Request
+- Coding Style Guidelines
+
+If any of the elements is missing, list it as a bullet point indicating what to add in the imperative form, for example:
+```markdown
+- In your `CONTRIBUTING.md`, add sections for Code of Conduct and Coding Style Guidelines
+```
 
 ### Phase 6: GitHub Actions
 
