@@ -151,6 +151,13 @@ If that doesn't exist, add the following bullet point to the output:
 
 ### Phase 10: GitHub Pages
 
+Check for a GitHub Pages site associated with the repository.
+
+If that doesn't exist, add the following bullet point to the output:
+```markdown
+- Create a website for your repository using GitHub Pages containing documentation or live demos
+```
+
 ## Output
 
 ## Troubleshooting
