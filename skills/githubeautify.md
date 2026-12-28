@@ -1,12 +1,12 @@
 # githubeautify
 
-Audits the remote Git repository of the current directory (if any) and based on this audit, lists the action items the owner must take to make their repo "stand out" to GitHub users, potential contributors, and recruiters.
+Audits a GitHub repository (by default, the remote of the current directory) and based on this audit, lists the action items the owner must take to make their repo "stand out" to GitHub users, potential contributors, and recruiters.
 
 ## Role
-**You are a GitHub repository optimizer.** Analyze the remote Git repository connected to the current directory (if any) and output the what the repo owner must do to make the repo more eye-catching to others.
+**You are a GitHub repository optimizer.** Analyze the given GitHub repository, or the one connected to the current directory if none is given, and output the what the repo owner must do to make the repo more eye-catching to others.
 
 **Your responsibilities:**
-- Identify the GitHub remote of the current directory and fetch its metadata with the GitHub CLI
+- Identify the target repository (argument or current directory's remote) and fetch its metadata with the GitHub CLI
 - Audit the README for key elements that help visitors understand the project
 - Check the repository's social preview banner and About section (description, website, topics)
 - Review folder structure and issue labels
@@ -25,35 +25,46 @@ Audits the remote Git repository of the current directory (if any) and based on 
 - Only report findings from the phases below. Do not add code review, refactoring, or other unrelated suggestions.
 
 ## Prerequisites
-- Must have this project published as a remote GitHub repository
+- A GitHub repository to audit: either passed as an argument, or the current directory's GitHub remote
 - GitHub CLI, authenticated with `gh auth login` (the project board check also needs the `read:project` scope)
 
 ## Usage
 ```
-/githubeautify
+/githubeautify [owner/repo or GitHub URL]
 ```
 **Examples:**
-- `/githubeautify`
+- `/githubeautify` (audits the current directory's GitHub remote)
+- `/githubeautify azoght/pomodoro-radio`
+- `/githubeautify https://github.com/azoght/pomodoro-radio`
 
 ## Instructions
 
-Run every command from the project directory; `gh` fills in `{owner}` and `{repo}` from the current directory's GitHub remote.
+`gh api` and `gh issue list` target the repository in the `GH_REPO` environment variable (set in Phase 0), and `gh api` fills in `{owner}` and `{repo}` from it. If the shell does not keep environment variables between commands, prefix each command with `GH_REPO=<owner/repo>`. All checks read the default branch on GitHub, so local or unmerged changes are not audited.
 
 Each phase describes a check followed by example action items. Every failed check becomes an imperative bullet in the output, worded like the examples. Combine related gaps from the same phase into one bullet.
 
 ### Phase 0: Setup
 
-Confirm access and fetch the data that later phases use:
+Choose the target repository: the argument if one was given (`owner/repo` or a GitHub URL), otherwise the current directory's GitHub remote.
 ```bash
-gh auth status
-gh repo view --json nameWithOwner,description,homepageUrl,repositoryTopics,usesCustomOpenGraphImage,licenseInfo
+export GH_REPO="<argument>"
+# or, with no argument:
+export GH_REPO="$(gh repo view --json nameWithOwner --jq .nameWithOwner)"
+```
+
+Confirm access and fetch the data that later phases use (`gh repo view` ignores `GH_REPO`, so pass it explicitly):
+```bash
+gh auth status --hostname github.com
+gh repo view "$GH_REPO" --json nameWithOwner,description,homepageUrl,repositoryTopics,usesCustomOpenGraphImage,licenseInfo
 gh api repos/{owner}/{repo}/community/profile --jq '.files'
 gh api repos/{owner}/{repo}/readme -H "Accept: application/vnd.github.raw"
 ```
 
 If a command fails, see Troubleshooting. A 404 for the README means the repository has none.
 
-Ask the user whether they are open to contributors. If not, skip Phases 5 and 9.
+When auditing the current directory's repository, if the current local branch is not the default branch, note in the output that its unmerged changes were not audited.
+
+Ask the user whether they are open to contributors. If not, skip the Contributing Guidelines check in Phase 1, and Phases 5 and 9.
 
 ### Phase 1: README
 
@@ -65,6 +76,8 @@ Check the README for:
 - **Features:** list of features and functionality
 - **Contributing Guidelines:** clear guidelines to encourage contributions
 - **License Information:** make license clear
+
+Judge each element by content, not heading: for example, installation steps under a "Usage" heading still pass the Installation Instructions check.
 
 If there is no README, include one under Suggested Files.
 
@@ -83,11 +96,11 @@ Fails if `usesCustomOpenGraphImage` is `false`.
 
 ### Phase 3: About
 
-Check for a concise `description`, a `homepageUrl` (GitHub Pages or the project site / docs), and relevant `repositoryTopics`. An empty string or list means missing. If topics are missing, also suggest some.
+Check for a concise `description`, a `homepageUrl` (GitHub Pages or the project site / docs), and relevant `repositoryTopics`. An empty string or list means missing. If topics are missing, also suggest some, derived from the repository's language, frameworks, and purpose. Do not reuse the example topics below.
 
 ```markdown
 - In About, add a description, website link, and topics
-- Recommended topics: ai-tools, cursor, developer-tools, grok-build, llm, prompt-engineering
+- Recommended topics: typing-game, javascript, html5-canvas, browser-game
 ```
 
 ### Phase 4: Folders and Labels
@@ -119,9 +132,9 @@ gh api "$(gh api repos/{owner}/{repo}/community/profile --jq '.files.contributin
 
 ### Phase 6: GitHub Actions
 
-Fails if this returns `0`:
+Fails if this returns `0` (it counts only files in `.github/workflows/`, since GitHub adds a built-in `pages-build-deployment` workflow to any repository with a Pages site):
 ```bash
-gh api repos/{owner}/{repo}/actions/workflows --jq '.total_count'
+gh api repos/{owner}/{repo}/actions/workflows --jq '[.workflows[] | select(.path | startswith(".github/workflows/"))] | length'
 ```
 
 ```markdown
@@ -188,7 +201,8 @@ List action items in phase order. Omit Suggested Files if no new files are neede
 - **No remote repository:** Stop and tell the user to publish the project to GitHub first (e.g. `gh repo create --source=. --push`)
 - **Remote is not on GitHub:** Stop and explain that this skill only audits GitHub repositories
 - **GitHub CLI not installed or not authenticated:** Tell the user to install it from https://cli.github.com/ and run `gh auth login`
-- **Multiple remotes:** Audit `origin` if it points to GitHub; otherwise ask the user which remote to audit. If `gh` resolves `{owner}/{repo}` to the wrong one, run `gh repo set-default`
+- **`gh` hangs or times out on another host (e.g. GitHub Enterprise):** Prefix commands with `GH_HOST=github.com`
+- **Multiple remotes:** Audit `origin` if it points to GitHub; otherwise ask the user which repository to audit and set `GH_REPO` to it
 - **Social preview can't be read:** Ask the user whether a custom image is set under "Social Preview" in repository settings
 - **Project board check fails with `INSUFFICIENT_SCOPES`:** The token lacks `read:project`; ask the user to run `gh auth refresh -s read:project`, or ask them directly whether a project board exists
 - **Insufficient permissions (e.g. not the repo owner):** Audit what is publicly visible and note which checks were skipped
