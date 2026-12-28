@@ -113,6 +113,13 @@ If any of the elements is missing, list it as a bullet point indicating what to 
 
 ### Phase 6: GitHub Actions
 
+Check for files in `.github/workflows/`.
+
+If there are none, add the following bullet point to the output:
+```markdown
+- Add automations for repetitive tasks (testing, linting, deployment, etc.) in a YAML file in `.github/workflows/`
+```
+
 ### Phase 7: Shields.io Badges
 
 ### Phase 8: LICENSE
