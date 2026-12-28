@@ -140,6 +140,15 @@ If that file doesn't exist, add the following bullet point to the output:
 
 ### Phase 9: Project Board
 
+If the user answered "No" to contributions in Phase 5, skip this phase.
+
+Otherwise, check for a project board.
+
+If that doesn't exist, add the following bullet point to the output:
+```markdown
+- Add a project board with cards for To Do, In Progress, and Completed issues
+```
+
 ### Phase 10: GitHub Pages
 
 ## Output
