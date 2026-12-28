@@ -122,6 +122,13 @@ If there are none, add the following bullet point to the output:
 
 ### Phase 7: Shields.io Badges
 
+Check `README.md` for Shields.io badges.
+
+If there are none, add the following bullet point to the output:
+```markdown
+- In your README, add Shields.io badges for build status, license type, download count, etc.
+```
+
 ### Phase 8: LICENSE
 
 ### Phase 9: Project Board
