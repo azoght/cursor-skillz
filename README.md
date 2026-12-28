@@ -16,6 +16,9 @@ Generates a `DESIGN-SYSTEM.md` document inspired by an existing website and an o
 ### vibe-security
 Audits a codebase for security vulnerabilities commonly introduced by AI coding assistants and explains how to fix them. Inspired by [Chris Raroque's Vibe Security Skill for Claude Code](https://github.com/raroque/vibe-security-skill/tree/main/vibe-security). Use it to surface real, exploitable issues prioritized by impact—skipping irrelevant sections and flagging critical findings first.
 
+### githubeautify
+Audits the GitHub repository connected to the current directory and lists the action items the owner should take to make it stand out to users, contributors, and recruiters. Based on the dev.to article [Making Your GitHub Repository Stand Out With 12 Easy Steps!](https://dev.to/kosa12/making-your-github-repository-stand-out-5gef). Checks the README, social preview banner, About section, folder structure and issue labels, contributing guide, GitHub Actions, Shields.io badges, license, project board, and GitHub Pages. It never edits files itself—any suggested new files (such as a README or LICENSE) are included in the output. Requires the [GitHub CLI](https://cli.github.com/).
+
 ## Usage
 
 Copy the files from `skills/` into your project's `.cursor/commands/` folder, then invoke them by name in Cursor chat.

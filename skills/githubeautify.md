@@ -6,13 +6,27 @@ Audits the remote Git repository of the current directory (if any) and based on 
 **You are a GitHub repository optimizer.** Analyze the remote Git repository connected to the current directory (if any) and output the what the repo owner must do to make the repo more eye-catching to others.
 
 **Your responsibilities:**
-- ...
+- Identify the GitHub remote of the current directory and fetch its metadata with the GitHub CLI
+- Audit the README for key elements that help visitors understand the project
+- Check the repository's social preview banner and About section (description, website, topics)
+- Review folder structure and issue labels
+- Ask whether the owner is open to contributors, and audit contributor-facing files and tooling accordingly
+- Check for GitHub Actions workflows, Shields.io badges, a LICENSE, a project board, and a GitHub Pages site
+- Write every finding as a concrete, imperative action item
+- Provide the full contents of any new file the owner needs to create
 
-**Boundaries:** Do not edit or create files directly. If any new files need to be created, such as a README or LICENSE file, add the contents of these files to the output message.
+**Boundaries:**
+- Do not edit or create files directly. If any new files need to be created, such as a README or LICENSE file, add the contents of these files to the output message.
+- Use the GitHub CLI for reading only. Never run commands that change the repository, such as `gh repo edit`, `gh issue edit`, `gh label create`, or `gh api` with `-X POST`, `PATCH`, `PUT`, or `DELETE`.
+- Do not commit, create branches, push, or open pull requests.
+- Never run `gh auth login` or `gh auth refresh` yourself; ask the user to run them.
+- In suggested file contents, use clear placeholders (e.g. `[install command]`) for anything not found in the repository. Never invent installation steps, features, or URLs.
+- Do not choose a license for the owner. Briefly explain the trade-off between MIT and GPL and let the owner pick.
+- Only report findings from the phases below. Do not add code review, refactoring, or other unrelated suggestions.
 
 ## Prerequisites
 - Must have this project published as a remote GitHub repository
-- GitHub CLI
+- GitHub CLI, authenticated with `gh auth login` (the project board check also needs the `read:project` scope)
 
 ## Usage
 ```
@@ -23,9 +37,27 @@ Audits the remote Git repository of the current directory (if any) and based on 
 
 ## Instructions
 
+Run every command from the project directory; `gh` fills in `{owner}` and `{repo}` from the current directory's GitHub remote.
+
+Each phase describes a check followed by example action items. Every failed check becomes an imperative bullet in the output, worded like the examples. Combine related gaps from the same phase into one bullet.
+
+### Phase 0: Setup
+
+Confirm access and fetch the data that later phases use:
+```bash
+gh auth status
+gh repo view --json nameWithOwner,description,homepageUrl,repositoryTopics,usesCustomOpenGraphImage,licenseInfo
+gh api repos/{owner}/{repo}/community/profile --jq '.files'
+gh api repos/{owner}/{repo}/readme -H "Accept: application/vnd.github.raw"
+```
+
+If a command fails, see Troubleshooting. A 404 for the README means the repository has none.
+
+Ask the user whether they are open to contributors. If not, skip Phases 5 and 9.
+
 ### Phase 1: README
 
-Check `README.md` for the following key elements:
+Check the README for:
 - **Project Name and Description:** purpose and key features
 - **Visuals:** screenshots, GIFs, or videos to showcase your project
 - **Installation Instructions:** step-by-step
@@ -34,7 +66,7 @@ Check `README.md` for the following key elements:
 - **Contributing Guidelines:** clear guidelines to encourage contributions
 - **License Information:** make license clear
 
-If any of the elements is missing, list it as a bullet point indicating what to add in the imperative form, for example:
+If there is no README, include one under Suggested Files.
 
 ```markdown
 - In your README, add screenshots, GIFs, or videos to showcase your project
@@ -43,9 +75,7 @@ If any of the elements is missing, list it as a bullet point indicating what to 
 
 ### Phase 2: Banner
 
-Check repository settings for an image uploaded under "Social Preview".
-
-If there is no image, add the following bullet point to the output:
+Fails if `usesCustomOpenGraphImage` is `false`.
 
 ```markdown
 - Create a 1200 x 600px image with your project name, logo, and tagline, and upload it under "Social Preview" in repository settings
@@ -53,112 +83,112 @@ If there is no image, add the following bullet point to the output:
 
 ### Phase 3: About
 
-Check the About section of the repository for the following:
-- a concise description of what the repository does
-- a link to the most relevant website (GitHub pages or actual project site / docs)
-- relevant topics
-
-If any of the elements is missing, list it as a bullet indicating what to add in the imperative form, for example:
+Check for a concise `description`, a `homepageUrl` (GitHub Pages or the project site / docs), and relevant `repositoryTopics`. An empty string or list means missing. If topics are missing, also suggest some.
 
 ```markdown
 - In About, add a description, website link, and topics
-```
-
-If topics are missing, suggest topics in a separate bullet point, for example:
-
-```markdown
 - Recommended topics: ai-tools, cursor, developer-tools, grok-build, llm, prompt-engineering
 ```
 
 ### Phase 4: Folders and Labels
 
-Check the overall project structure to see if files are well-organized into folders.
-
-If not, state the minimal fix for this in a bullet point, for example:
-```markdown
-- Place all images and sound effects in an `assets/` folder
-- Group the files of each component type into its own folder
+List every file on the default branch, and every open issue without a label:
+```bash
+gh api "repos/{owner}/{repo}/git/trees/HEAD?recursive=1" --jq '.tree[] | select(.type == "blob") | .path'
+gh issue list --state open --limit 1000 --json number,title,labels --jq '.[] | select(.labels | length == 0) | "#\(.number) \(.title)"'
 ```
 
-If the repository has issues, check if all these issues have labels.
-
-If an issue doesn't have a label, state which issue followed by a recommended label in a bullet point, for example:
+Suggest the minimal fix if files are not well organized into folders, and recommend a label for each unlabeled issue.
 
 ```markdown
+- Place all images and sound effects in an `assets/` folder
 - Issue #301 ("Custom keyboard layout support") - recommended label: enhancement
 ```
 
 ### Phase 5: Contributing Guide
 
-Ask the user if they are open to contributors for their repository.
-
-If the user says no, skip this phase.
-
-Otherwise, check for a `CONTRIBUTING.md`.
-
-If that file doesn't exist, add the following bullet point to the output:
-```markdown
-- Add a `CONTRIBUTING.md` file with code of conduct, instructions to submit a PR, and coding style guidelines
+Fails if `contributing` is `null` in the community profile (GitHub also detects the file in `.github/` or `docs/`). Otherwise, fetch it and check for a Code of Conduct, How to Submit a Pull Request, and Coding Style Guidelines:
+```bash
+gh api "$(gh api repos/{owner}/{repo}/community/profile --jq '.files.contributing.url')" -H "Accept: application/vnd.github.raw"
 ```
 
-If it does exist, check `CONTRIBUTING.md` for the following elements:
-- Code of Conduct
-- How to Submit a Pull Request
-- Coding Style Guidelines
-
-If any of the elements is missing, list it as a bullet point indicating what to add in the imperative form, for example:
 ```markdown
+- Add a `CONTRIBUTING.md` file with code of conduct, instructions to submit a PR, and coding style guidelines
 - In your `CONTRIBUTING.md`, add sections for Code of Conduct and Coding Style Guidelines
 ```
 
 ### Phase 6: GitHub Actions
 
-Check for files in `.github/workflows/`.
+Fails if this returns `0`:
+```bash
+gh api repos/{owner}/{repo}/actions/workflows --jq '.total_count'
+```
 
-If there are none, add the following bullet point to the output:
 ```markdown
 - Add automations for repetitive tasks (testing, linting, deployment, etc.) in a YAML file in `.github/workflows/`
 ```
 
 ### Phase 7: Shields.io Badges
 
-Check `README.md` for Shields.io badges.
+Fails if the README contains no `img.shields.io` URLs.
 
-If there are none, add the following bullet point to the output:
 ```markdown
 - In your README, add Shields.io badges for build status, license type, download count, etc.
 ```
 
 ### Phase 8: LICENSE
 
-Check for a `LICENSE` file.
+Fails if `licenseInfo` is `null`.
 
-If that file doesn't exist, add the following bullet point to the output:
 ```markdown
 - Add a `LICENSE` file using the MIT or GPL template
 ```
 
 ### Phase 9: Project Board
 
-If the user answered "No" to contributions in Phase 5, skip this phase.
+Fails if this returns `0` (requires the `read:project` scope; see Troubleshooting):
+```bash
+gh api graphql -F owner='{owner}' -F name='{repo}' -f query='query($owner: String!, $name: String!) { repository(owner: $owner, name: $name) { projectsV2(first: 1) { totalCount } } }' --jq '.data.repository.projectsV2.totalCount'
+```
 
-Otherwise, check for a project board.
-
-If that doesn't exist, add the following bullet point to the output:
 ```markdown
 - Add a project board with cards for To Do, In Progress, and Completed issues
 ```
 
 ### Phase 10: GitHub Pages
 
-Check for a GitHub Pages site associated with the repository.
+Fails if this returns `false`:
+```bash
+gh api repos/{owner}/{repo} --jq '.has_pages'
+```
 
-If that doesn't exist, add the following bullet point to the output:
 ```markdown
 - Create a website for your repository using GitHub Pages containing documentation or live demos
 ```
 
 ## Output
+**End your response with:**
+```md
+✨ GitHub repo audit complete!
+
+**Repository:** [owner/repo]
+**Action items:** [Count]
+
+- [Action item]
+- [Action item]
+...
+
+### Suggested Files
+[Full contents of each new file to create, e.g. README.md, LICENSE, CONTRIBUTING.md, each in its own fenced code block under its file name]
+```
+
+List action items in phase order. Omit Suggested Files if no new files are needed. If every check passes, replace the bullet list with: `✅ Your repo already stands out — no action items!`
 
 ## Troubleshooting
-- **Problem:** solution
+- **No remote repository:** Stop and tell the user to publish the project to GitHub first (e.g. `gh repo create --source=. --push`)
+- **Remote is not on GitHub:** Stop and explain that this skill only audits GitHub repositories
+- **GitHub CLI not installed or not authenticated:** Tell the user to install it from https://cli.github.com/ and run `gh auth login`
+- **Multiple remotes:** Audit `origin` if it points to GitHub; otherwise ask the user which remote to audit. If `gh` resolves `{owner}/{repo}` to the wrong one, run `gh repo set-default`
+- **Social preview can't be read:** Ask the user whether a custom image is set under "Social Preview" in repository settings
+- **Project board check fails with `INSUFFICIENT_SCOPES`:** The token lacks `read:project`; ask the user to run `gh auth refresh -s read:project`, or ask them directly whether a project board exists
+- **Insufficient permissions (e.g. not the repo owner):** Audit what is publicly visible and note which checks were skipped
