@@ -131,6 +131,13 @@ If there are none, add the following bullet point to the output:
 
 ### Phase 8: LICENSE
 
+Check for a `LICENSE` file.
+
+If that file doesn't exist, add the following bullet point to the output:
+```markdown
+- Add a `LICENSE` file using the MIT or GPL template
+```
+
 ### Phase 9: Project Board
 
 ### Phase 10: GitHub Pages
